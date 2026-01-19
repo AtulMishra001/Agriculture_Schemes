@@ -27,13 +27,14 @@ export async function registerUser(req, res) {
     await newUser.save()
 
     const token = generateToken(newUser)
-    res.setHeader("Set-Cookie", cookie.serialize("token", token, {
+    const cookieOptions = {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: true, // ALWAYS true for cross-origin requests with sameSite: "none"
       sameSite: "none",
       maxAge: 60 * 60 * 24 * 7, // 7 days
       path: "/"
-    }));
+    };
+    res.setHeader("Set-Cookie", cookie.serialize("token", token, cookieOptions));
     logger.info(`User registered successfully: ${email}`)
     res.status(201).json({ user: newUser})
   } catch (err) {
@@ -59,13 +60,14 @@ export async function loginUser(req, res) {
     if(user.role === "admin") return res.status(403).json({message: "you are an admin please login through admin pannel"})
 
     const token = generateToken(user)
-     res.setHeader("Set-Cookie", cookie.serialize("token", token, {
+    const cookieOptions = {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: true, // ALWAYS true for cross-origin requests with sameSite: "none"
       sameSite: "none",
       maxAge: 60 * 60 * 24 * 7, // 7 days
       path: "/"
-    }));
+    };
+    res.setHeader("Set-Cookie", cookie.serialize("token", token, cookieOptions));
     logger.info(`user login successfull: ${user.name}`)
     res.status(200).json({user})
   } catch (err) {
@@ -99,7 +101,7 @@ export async function loginAdmin(req, res) {
 
     res.setHeader("Set-Cookie", cookie.serialize("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: true, // ALWAYS true for cross-origin requests with sameSite: "none"
       sameSite: "none",
       maxAge: 60 * 60 * 24 * 7,
       path: "/"
@@ -133,7 +135,7 @@ export function logout(req, res) {
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
   res.setHeader("Set-Cookie", cookie.serialize("token", "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: true,
     sameSite: "none",
     expires: new Date(0),
     path: "/"
